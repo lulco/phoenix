@@ -5,12 +5,22 @@ Basically configuration is an array which is passed to phoenix commands. Files w
 
 Configuration array can consist of five parts:
 - `log_table_name` - string - name of the table where executed migrations are stored, default "phoenix_log"
+- `migration_lock_name` - string - logical name of the database advisory lock used to prevent concurrent migrate, rollback and cleanup commands, default "phoenix_migrations"; for MySQL the current database name is automatically included, so the lock is not shared between databases
+- `migration_lock_timeout` - integer - number of seconds to wait for the migration lock; `0` fails immediately when another migration is running
 - `migration_dirs` - array - list of migration directories where migrations can be stored in. Array keys are used as directory identifier, values are paths to directories.
 - `environments` - array - list of environment where migrations are executed, e.g. local, staging, production etc.
 - `default_environment` - string - environment which is used in phoenix command if `--environment` option is not set. It has to be one of keys from `environments` array. If no `default_environment` is set, first of `environments` is used.
 - `dependencies` - array - list of dependencies which can be used in __construct of Migration classes. Key is type of dependency (class or interface name which will be used in __construct) and value is object of this type
 - `template` - string - path to template file for migrations (used in create, dump and diff commands)
 - `indent` - string - indentation in created migrations. Available values: 2spaces, 3spaces, 4spaces, 5spaces, tab [default: 4spaces]
+
+### Migration lock
+
+Phoenix uses a database advisory lock before running `migrate`, `rollback` or `cleanup`. The lock is held by the database connection and is released when the command finishes or the connection is closed. This also means that a terminated process does not leave a permanent lock behind.
+
+`migration_lock_name` is a logical lock name. For MySQL, Phoenix automatically combines it with the currently selected database because MySQL named locks are server-wide. For PostgreSQL, advisory locks are already scoped to the current database.
+
+With the default configuration, commands targeting `database_a` and `database_b` can run concurrently, while two commands targeting `database_a` cannot. `migration_lock_timeout` defaults to `0`, so a command exits with status `1` immediately when another migration command already owns the lock. Set it to a positive number of seconds to wait for the lock.
 
 ### Example
 Let's say you want to create configuration file, where `log_table_name` is "my_phoenix_log", you have two `migration_dirs` (first and second, which are located in the same directory as configuration file), also two `environments` both uses mysql adapter, and your `default_environment` is "local". Now we show you, how this config looks like using different type of configuration files:

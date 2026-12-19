@@ -98,6 +98,10 @@ interface AdapterInterface
      */
     public function rollback(): bool;
 
+    public function acquireMigrationLock(string $name, int $timeout): bool;
+
+    public function releaseMigrationLock(string $name): bool;
+
     public function setCharset(string $charset): AdapterInterface;
 
     public function getCharset(): ?string;

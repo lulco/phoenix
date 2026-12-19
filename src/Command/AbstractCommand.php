@@ -11,6 +11,7 @@ use Phoenix\Database\Adapter\AdapterFactory;
 use Phoenix\Database\Adapter\AdapterInterface;
 use Phoenix\Exception\ConfigException;
 use Phoenix\Exception\DatabaseQueryExecuteException;
+use Phoenix\Exception\MigrationLockException;
 use Phoenix\Exception\WrongCommandException;
 use Phoenix\Migration\Manager;
 use Symfony\Component\Console\Command\Command;
@@ -72,12 +73,34 @@ abstract class AbstractCommand extends Command
         $this->adapter = AdapterFactory::instance($environmentConfig);
 
         $this->manager = new Manager($this->getConfig(), $this->adapter);
-        $this->check();
+        $lockAcquired = false;
+        if ($this->needsMigrationLock()) {
+            $lockAcquired = $this->adapter->acquireMigrationLock(
+                $this->getConfig()->getMigrationLockName(),
+                $this->getConfig()->getMigrationLockTimeout(),
+            );
+            if (!$lockAcquired) {
+                throw new MigrationLockException('Another Phoenix migration is already running.');
+            }
+        }
 
-        $this->start = microtime(true);
-        $this->runCommand();
-        $this->finishCommand();
+        try {
+            $this->check();
+
+            $this->start = microtime(true);
+            $this->runCommand();
+            $this->finishCommand();
+        } finally {
+            if ($lockAcquired) {
+                $this->adapter->releaseMigrationLock($this->getConfig()->getMigrationLockName());
+            }
+        }
         return 0;
+    }
+
+    protected function needsMigrationLock(): bool
+    {
+        return false;
     }
 
     /**

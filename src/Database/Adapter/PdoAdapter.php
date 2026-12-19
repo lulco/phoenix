@@ -325,6 +325,11 @@ abstract class PdoAdapter implements AdapterInterface
         return $this->pdo->rollBack();
     }
 
+    protected function quote(string $value): string
+    {
+        return (string) $this->pdo->quote($value);
+    }
+
     public function setCharset(string $charset): AdapterInterface
     {
         $this->charset = $charset;
