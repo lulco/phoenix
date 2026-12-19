@@ -39,7 +39,7 @@ final class PgsqlAdapter extends PdoAdapter
 
     public function acquireMigrationLock(string $name, int $timeout): bool
     {
-        $query = sprintf('SELECT pg_try_advisory_lock(hashtextextended(%s, 0))', $this->quote($name));
+        $query = $this->migrationLockQuery('pg_try_advisory_lock', $name);
         $deadline = microtime(true) + $timeout;
 
         do {
@@ -57,8 +57,19 @@ final class PgsqlAdapter extends PdoAdapter
 
     public function releaseMigrationLock(string $name): bool
     {
-        $query = sprintf('SELECT pg_advisory_unlock(hashtextextended(%s, 0))', $this->quote($name));
+        $query = $this->migrationLockQuery('pg_advisory_unlock', $name);
         return (bool) $this->query($query)->fetchColumn();
+    }
+
+    private function migrationLockQuery(string $function, string $name): string
+    {
+        $quotedName = $this->quote($name);
+        return sprintf(
+            "SELECT %s(hashtext(%s), hashtext('phoenix:' || %s))",
+            $function,
+            $quotedName,
+            $quotedName,
+        );
     }
 
     protected function loadDatabase(): string
