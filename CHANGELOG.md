@@ -1,6 +1,13 @@
 # Change Log
 
 ## [Unreleased][unreleased]
+### Added
+- database advisory locking for `migrate`, `rollback` and `cleanup` commands
+- `migration_lock_name` and `migration_lock_timeout` configuration options
+
+### Changed
+- migration commands no longer run concurrently when they target the same database
+- MySQL migration lock names include the selected database, so databases on the same server do not block one another
 
 ## [2.6.1] - 2025-08-22
 ### Fixed

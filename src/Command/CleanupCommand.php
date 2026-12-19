@@ -16,6 +16,11 @@ final class CleanupCommand extends AbstractCommand
         parent::__construct($name);
     }
 
+    protected function needsMigrationLock(): bool
+    {
+        return true;
+    }
+
     protected function configure(): void
     {
         $this->setDescription('Rollback all migrations and delete log table');

@@ -6,6 +6,7 @@
     "license": "MIT",
     "require": {
         "php": "^7.4|^8.0",
+        "ext-hash": "*",
         "ext-json": "*",
         "ext-pdo": "*",
         "symfony/console": "^5.2.12|^6.0|^7.0",

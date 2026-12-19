@@ -3,6 +3,8 @@
 
 Executes available migrations.
 
+The command acquires a database advisory lock before checking or executing migrations. This prevents multiple application pods from running migrations concurrently within the same database. The lock is released automatically when the database connection is closed, including after an unexpected process termination. Configure `migration_lock_name` and `migration_lock_timeout` in the configuration file if needed.
+
 ### Options:
 First four options are [common](index.md), other are described here:
 - `--dry` Just print queries, no query defined in migration is executed

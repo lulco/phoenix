@@ -39,6 +39,31 @@ final class MysqlAdapter extends PdoAdapter
         return 'SET FOREIGN_KEY_CHECKS = 1;';
     }
 
+    public function acquireMigrationLock(string $name, int $timeout): bool
+    {
+        $result = $this->query(sprintf('SELECT GET_LOCK(%s, %d)', $this->quote($this->getMigrationLockName($name)), $timeout))->fetchColumn();
+        return (int) $result === 1;
+    }
+
+    public function releaseMigrationLock(string $name): bool
+    {
+        $result = $this->query(sprintf('SELECT RELEASE_LOCK(%s)', $this->quote($this->getMigrationLockName($name))))->fetchColumn();
+        return (int) $result === 1;
+    }
+
+    private function getMigrationLockName(string $name): string
+    {
+        $database = (string) $this->query('SELECT DATABASE()')->fetchColumn();
+        $lockName = $database . '.' . $name;
+
+        // MySQL limits named locks to 64 characters.
+        if (strlen($lockName) > 64) {
+            return substr($lockName, 0, 16) . '_' . substr(hash('sha256', $lockName), 0, 47);
+        }
+
+        return $lockName;
+    }
+
     protected function loadDatabase(): string
     {
         /** @var string $currentDatabase */
@@ -125,7 +150,10 @@ final class MysqlAdapter extends PdoAdapter
         preg_match('/(.*?)\((.*?)\)(.*)/', $column['COLUMN_TYPE'], $matches);
         $values = null;
         if ($column['DATA_TYPE'] === Column::TYPE_ENUM || $column['DATA_TYPE'] === Column::TYPE_SET) {
-            $values = explode('\',\'', substr($matches[2], 1, -1));
+            $enumValues = $matches[2] ?? null;
+            if (is_string($enumValues)) {
+                $values = explode('\',\'', substr($enumValues, 1, -1));
+            }
         }
         list($length, $decimals) = $this->getLengthAndDecimals($matches[2] ?? null);
 
