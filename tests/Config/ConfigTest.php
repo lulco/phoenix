@@ -28,6 +28,8 @@ final class ConfigTest extends TestCase
             ],
         ]);
         $this->assertEquals('phoenix_log', $config->getLogTableName());
+        $this->assertEquals('phoenix_migrations', $config->getMigrationLockName());
+        $this->assertEquals(0, $config->getMigrationLockTimeout());
         $this->assertCount(2, $config->getMigrationDirs());
         $this->assertEquals('first', $config->getDefaultEnvironment());
         $this->assertInstanceOf(EnvironmentConfig::class, $config->getEnvironmentConfig('first'));

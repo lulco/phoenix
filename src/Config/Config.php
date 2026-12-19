@@ -14,6 +14,8 @@ final class Config
      */
     private array $configuration = [
         'log_table_name' => 'phoenix_log',
+        'migration_lock_name' => 'phoenix_migrations',
+        'migration_lock_timeout' => 0,
         'migration_dirs' => [],
         'environments' => [],
         'default_environment' => '',
@@ -76,6 +78,16 @@ final class Config
     public function getLogTableName(): string
     {
         return $this->configuration['log_table_name'];
+    }
+
+    public function getMigrationLockName(): string
+    {
+        return $this->configuration['migration_lock_name'];
+    }
+
+    public function getMigrationLockTimeout(): int
+    {
+        return max(0, (int) $this->configuration['migration_lock_timeout']);
     }
 
     public function getDefaultEnvironment(): string

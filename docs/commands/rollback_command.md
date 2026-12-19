@@ -3,6 +3,8 @@
 
 Rollbacks migrations.
 
+The command uses the same database advisory lock as `migrate`, so rollback cannot run concurrently with another migration command targeting the same database.
+
 ### Options:
 First four options are [common](index.md), other are described here:
 - `--dry` Just print queries, no query defined in migration is executed

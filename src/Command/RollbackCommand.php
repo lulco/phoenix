@@ -19,6 +19,11 @@ final class RollbackCommand extends AbstractRunCommand
         parent::__construct($name);
     }
 
+    protected function needsMigrationLock(): bool
+    {
+        return true;
+    }
+
     protected function configure(): void
     {
         parent::configure();

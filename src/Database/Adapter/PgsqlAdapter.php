@@ -37,6 +37,30 @@ final class PgsqlAdapter extends PdoAdapter
         return 'SET session_replication_role = DEFAULT;';
     }
 
+    public function acquireMigrationLock(string $name, int $timeout): bool
+    {
+        $query = sprintf('SELECT pg_try_advisory_lock(hashtextextended(%s, 0))', $this->quote($name));
+        $deadline = microtime(true) + $timeout;
+
+        do {
+            if ((bool) $this->query($query)->fetchColumn()) {
+                return true;
+            }
+            if ($timeout === 0) {
+                return false;
+            }
+            usleep(100000);
+        } while (microtime(true) < $deadline);
+
+        return false;
+    }
+
+    public function releaseMigrationLock(string $name): bool
+    {
+        $query = sprintf('SELECT pg_advisory_unlock(hashtextextended(%s, 0))', $this->quote($name));
+        return (bool) $this->query($query)->fetchColumn();
+    }
+
     protected function loadDatabase(): string
     {
         /** @var string $currentDatabase */
