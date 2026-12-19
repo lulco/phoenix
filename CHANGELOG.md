@@ -4,6 +4,7 @@
 ### Added
 - database advisory locking for `migrate`, `rollback` and `cleanup` commands
 - `migration_lock_name` and `migration_lock_timeout` configuration options
+- support for nette/neon ^4.0.1
 
 ### Changed
 - migration commands no longer run concurrently when they target the same database

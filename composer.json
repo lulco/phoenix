@@ -6,13 +6,14 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-hash": "*",
         "ext-json": "*",
         "ext-pdo": "*",
         "symfony/console": "^8.0",
         "symfony/finder": "^7.0"
     },
     "require-dev": {
-        "nette/neon": "^3.0",
+        "nette/neon": "^3.0 | ^4.0.1",
         "symfony/yaml": "^7.0",
         "phpunit/phpunit": "^9.5.11",
         "ramsey/uuid": "^4.0"
