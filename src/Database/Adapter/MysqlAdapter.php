@@ -150,7 +150,10 @@ final class MysqlAdapter extends PdoAdapter
         preg_match('/(.*?)\((.*?)\)(.*)/', $column['COLUMN_TYPE'], $matches);
         $values = null;
         if ($column['DATA_TYPE'] === Column::TYPE_ENUM || $column['DATA_TYPE'] === Column::TYPE_SET) {
-            $values = explode('\',\'', substr($matches[2], 1, -1));
+            $enumValues = $matches[2] ?? null;
+            if (is_string($enumValues)) {
+                $values = explode('\',\'', substr($enumValues, 1, -1));
+            }
         }
         list($length, $decimals) = $this->getLengthAndDecimals($matches[2] ?? null);
 
